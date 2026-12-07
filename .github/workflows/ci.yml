@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]    # каждый push в main
+  pull_request:         # и каждый Pull Request в любую ветку
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # Рядом с тестами GitHub запустит чистый PostgreSQL в контейнере
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agromarket_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Переменные окружения вместо .env.test. Это НЕ секреты: база живёт несколько минут
+    # внутри CI и никак не связана с Neon. Секреты продакшена — только в GitHub Secrets.
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/agromarket_test
+      JWT_SECRET: ci-test-secret-not-for-production
+      JWT_EXPIRES_IN: 2h
+      ADMIN_EMAIL: admin@test.kz
+      ADMIN_PASSWORD: Admin12345
+      FARMER_EMAIL: farmer@test.kz
+      FARMER_PASSWORD: Farmer12345
+      CORS_ORIGIN: http://localhost:5173
+
+    steps:
+      - uses: actions/checkout@v4          # скачать код репозитория
+      - uses: actions/setup-node@v4        # установить Node.js
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci                        # зависимости строго по package-lock.json
+      - name: Схема и все миграции по порядку (чистая база)
+        run: |
+          node scripts/migrate.js db/schema.sql
+          for f in db/migrations/*.sql; do node scripts/migrate.js "$f"; done
+          node scripts/migrate.js db/migrations/013_orders.sql   # повторный запуск — тоже без ошибок
+      - run: npm test                      # globalSetup сам выполнит db:init и db:migrate
+
+  deploy:
+    needs: test                                             # только если test зелёный!
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Запустить деплой на Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "Секрет RENDER_DEPLOY_HOOK не задан — деплой пропущен"
+            exit 0
+          fi
+          # &ref=SHA — Render соберёт ИМЕННО этот проверенный коммит
+          curl --fail --silent --show-error -X POST "${HOOK}&ref=${{ github.sha }}"
+
+  smoke:
+    needs: deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Проверить живой сервер
+        env:
+          PROD_API_URL: ${{ secrets.PROD_API_URL }}
+          EXPECTED_VERSION: ${{ github.sha }}
+        run: |
+          if [ -z "$PROD_API_URL" ]; then
+            echo "Секрет PROD_API_URL не задан — smoke пропущен"
+            exit 0
+          fi
+          npm run smoke

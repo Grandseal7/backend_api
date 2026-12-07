@@ -1,0 +1,12 @@
+{
+  "products": [
+    { "id": 1, "name": "Мёд гречишный, 1 л", "category": "Мёд", "price": 4500, "unit": "л", "stock": 20, "image": "https://placehold.co/300x200?text=Honey" },
+    { "id": 2, "name": "Картофель молодой", "category": "Овощи", "price": 350, "unit": "кг", "stock": 200, "image": "https://placehold.co/300x200?text=Potato" },
+    { "id": 3, "name": "Молоко фермерское, 1 л", "category": "Молочные продукты", "price": 600, "unit": "л", "stock": 50, "image": "https://placehold.co/300x200?text=Milk" },
+    { "id": 4, "name": "Пшеница 3 класса", "category": "Зерно", "price": 120, "unit": "кг", "stock": 1000, "image": "https://placehold.co/300x200?text=Wheat" },
+    { "id": 5, "name": "Сыр молочный домашний", "category": "Молочные продукты", "price": 3200, "unit": "кг", "stock": 15, "image": "https://placehold.co/300x200?text=Cheese" },
+    { "id": 6, "name": "Морковь", "category": "Овощи", "price": 280, "unit": "кг", "stock": 150, "image": "https://placehold.co/300x200?text=Carrot" },
+    { "id": 7, "name": "Яйца куриные, 10 шт", "category": "Птица", "price": 900, "unit": "уп", "stock": 60, "image": "https://placehold.co/300x200?text=Eggs" },
+    { "id": 8, "name": "Говядина, вырезка", "category": "Мясо", "price": 5200, "unit": "кг", "stock": 25, "image": "https://placehold.co/300x200?text=Beef" }
+  ]
+}
