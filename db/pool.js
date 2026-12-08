@@ -1,4 +1,4 @@
-// src/db.js — пул соединений с PostgreSQL
+// db/pool.js — пул соединений с PostgreSQL
 import pg from 'pg';
 
 // Тип DATE (код 1082) отдаём строкой 'YYYY-MM-DD', иначе дата «уезжает» из-за часового пояса

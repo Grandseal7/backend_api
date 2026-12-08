@@ -1,9 +1,9 @@
 // Управление пользователями — только администратор
 import { Router } from 'express';
-import { pool } from '../db.js';
+import { pool } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validate, validateParams } from '../middleware/validate.js';
-import { idParam, roleSchema } from '../schemas.js';
+import { idParam, roleSchema } from '../validation/schemas.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));

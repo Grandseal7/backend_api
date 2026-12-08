@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import request from 'supertest';
-import app from '../src/app.js';
+import app from '../app.js';
 import { seedBase } from './helpers.js';
 
 beforeAll(async () => {

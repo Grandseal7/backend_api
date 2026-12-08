@@ -1,6 +1,6 @@
 // tests/reviews.test.js — отзывы и рейтинг (итоговый проект, ЛР14)
 import request from 'supertest';
-import app from '../src/app.js';
+import app from '../app.js';
 import { seed, tokenFor } from './helpers.js';
 
 let d;

@@ -1,7 +1,7 @@
-// src/server.js — точка запуска: проверка окружения, listen, корректное завершение
+// server.js — точка запуска: проверка окружения, listen, корректное завершение
 import 'dotenv/config'; // ПЕРВОЙ строкой: читает .env в process.env до импорта пула
 import app from './app.js';
-import { pool } from './db.js';
+import { pool } from './db/pool.js';
 
 // Без этих переменных запускаться бессмысленно — падаем сразу и с понятным текстом
 const required = ['DATABASE_URL', 'JWT_SECRET', 'CORS_ORIGIN'];

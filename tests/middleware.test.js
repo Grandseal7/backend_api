@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import jwt from 'jsonwebtoken';
-import { requireAuth, requireRole, optionalAuth } from '../src/middleware/auth.js';
+import { requireAuth, requireRole, optionalAuth } from '../middleware/auth.js';
 
 // «Поддельный» объект ответа: запоминает, какие методы и с чем вызывали
 function mockRes() {

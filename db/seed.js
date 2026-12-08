@@ -1,4 +1,4 @@
-// db/seed.js — npm run db:init: ПЕРЕСОЗДАТЬ все таблицы и залить демо-данные.
+﻿// db/seed.js — npm run db:init: ПЕРЕСОЗДАТЬ все таблицы и залить демо-данные.
 // Только для локальной базы, тестов и CI. На облачной базе — один раз и только с --force.
 import 'dotenv/config';
 import { readFileSync } from 'node:fs';
@@ -48,14 +48,24 @@ async function seed() {
     process.env.FARMER_PASSWORD || 'Farmer12345',
     'farmer',
   );
-
+  // второй демо-фермер — чтобы на странице «Фермеры» было из кого выбрать (ЛР14)
+  const farmer2Id = await createUser(
+    'Ферма «Алтын Дала»',
+    process.env.FARMER2_EMAIL || 'farmer2@agro.kz',
+    process.env.FARMER_PASSWORD || 'Farmer12345',
+    'farmer',
+  );
+  await client.query('UPDATE users SET bio = $1, region = $2 WHERE id = $3',
+    ['Семейное хозяйство: мёд, овощи и молочные продукты без посредников.', 'Акмолинская область', farmerId]);
+  await client.query('UPDATE users SET bio = $1, region = $2 WHERE id = $3',
+    ['Зерновые и крупы с полей Северного Казахстана.', 'Северо-Казахстанская область', farmer2Id]);
   // 4. товары из data/db.json; id не переносим — номера раздаёт SERIAL
-  for (const p of products) {
+  for (const [i, p] of products.entries()) {
     await client.query(
       `INSERT INTO products (name, category, price, unit, image, stock, farmer_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [p.name, p.category ?? null, Math.round(Number(p.price)), p.unit ?? 'кг',
-        p.image ?? null, p.stock ?? 20, farmerId],
+        p.image ?? null, p.stock ?? 20, i % 3 === 2 ? farmer2Id : farmerId],
     );
   }
   console.log(`Готово: товаров — ${products.length}, админ — ${adminEmail}`);

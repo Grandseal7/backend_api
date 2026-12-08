@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { pool } from '../db.js';
+import { pool } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validate, validateParams, validateQuery } from '../middleware/validate.js';
-import { idParam, productSchema, productListQuery, stockSchema } from '../schemas.js';
+import { idParam, productSchema, productListQuery, stockSchema } from '../validation/schemas.js';
 
 const router = Router();
 // изменять каталог могут фермер (только свои товары) и администратор (любые)

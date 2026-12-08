@@ -1,7 +1,7 @@
 // tests/orders.test.js — заказы: транзакции, остатки, права (ЛР13)
 import request from 'supertest';
-import app from '../src/app.js';
-import { pool } from '../src/db.js';
+import app from '../app.js';
+import { pool } from '../db/pool.js';
 import { seed, tokenFor, stockOf, ordersCount } from './helpers.js';
 
 let d; // данные из seed()

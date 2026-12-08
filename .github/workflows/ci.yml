@@ -48,8 +48,11 @@ jobs:
       - name: Схема и все миграции по порядку (чистая база)
         run: |
           node scripts/migrate.js db/schema.sql
-          for f in db/migrations/*.sql; do node scripts/migrate.js "$f"; done
-          node scripts/migrate.js db/migrations/013_orders.sql   # повторный запуск — тоже без ошибок
+          # каждую миграцию — дважды: CI проверяет, что повторный запуск проходит без ошибок
+          for f in db/migrations/*.sql; do
+            node scripts/migrate.js "$f"
+            node scripts/migrate.js "$f"
+          done
       - run: npm test                      # globalSetup сам выполнит db:init и db:migrate
 
   deploy:

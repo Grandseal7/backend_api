@@ -1,8 +1,8 @@
-// src/app.js — Express-приложение БЕЗ запуска сервера (его импортируют тесты и server.js)
+﻿// app.js — Express-приложение БЕЗ запуска сервера (его импортируют тесты и server.js)
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { pool } from './db.js';
+import { pool } from './db/pool.js';
 import { logger } from './middleware/logger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import authRouter from './routes/auth.js';
@@ -11,6 +11,8 @@ import productsRouter from './routes/products.js';
 import reviewsRouter from './routes/reviews.js';
 import requestsRouter from './routes/requests.js';
 import ordersRouter from './routes/orders.js';
+import farmersRouter from './routes/farmers.js';
+import categoriesRouter from './routes/categories.js';
 
 const app = express();
 
@@ -67,6 +69,8 @@ app.use('/api', reviewsRouter);            // /api/products/:id/reviews и /api/
 app.use('/api/products', productsRouter);
 app.use('/api/requests', requestsRouter);  // оптовые заявки
 app.use('/api/orders', ordersRouter);      // заказы из корзины
+app.use('/api/farmers', farmersRouter);    // страница фермера и отзывы о фермерах (ЛР14)
+app.use('/api/categories', categoriesRouter);
 
 // Сюда доходят только запросы, которые не обработал ни один маршрут
 app.use((req, res) => {

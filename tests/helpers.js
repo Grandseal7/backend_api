@@ -1,10 +1,10 @@
-// tests/helpers.js — общие функции для тестов (ЛР8, ЛР13, ЛР14)
+﻿// tests/helpers.js — общие функции для тестов (ЛР8, ЛР13, ЛР14)
 import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import app from '../src/app.js';
-import { pool } from '../src/db.js';
+import app from '../app.js';
+import { pool } from '../db/pool.js';
 
 // Уникальный e-mail: тесты можно запускать сколько угодно раз без 409
 export function uniqueEmail(prefix = 'user') {
@@ -27,7 +27,7 @@ function assertTestDb() {
 async function truncateAll() {
   assertTestDb();
   await pool.query(
-    'TRUNCATE reviews, order_items, orders, requests, products, users RESTART IDENTITY CASCADE',
+    'TRUNCATE farmer_reviews, reviews, order_items, orders, requests, products, users RESTART IDENTITY CASCADE',
   );
 }
 

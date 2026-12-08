@@ -1,4 +1,4 @@
-// vitest.config.js
+﻿// vitest.config.js
 import { defineConfig } from 'vitest/config';
 import dotenv from 'dotenv';
 
@@ -16,8 +16,7 @@ export default defineConfig({
     testTimeout: 20_000,
     hookTimeout: 30_000,
     coverage: {
-      include: ['src/**'],
-      exclude: ['src/server.js'],
+      include: ['app.js', 'routes/**', 'middleware/**', 'validation/**'],
     },
   },
 });

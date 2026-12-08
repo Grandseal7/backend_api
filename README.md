@@ -15,6 +15,8 @@ REST API интернет-магазина фермерских продукто
 - оптовые заявки (форма «Оптовая заявка»);
 - корзина и заказы: транзакция, `SELECT … FOR UPDATE`, отмена заказа с возвратом остатков (v1.1.0);
 - **отзывы и рейтинг товара — только для покупателей этого товара (итоговый проект, v1.2.0)**;
+- **страницы фермеров: список, профиль (регион, «о себе»), товары с фильтром по категории, отзывы и рейтинг фермера**;
+- справочник категорий с количеством товаров;
 - защита: zod-валидация, параметризованный SQL, helmet, rate limit, CORS-белый список, проверка владельца в SQL;
 - тесты Vitest + Supertest, CI с PostgreSQL и всеми миграциями, CD на Render со smoke-тестом.
 
@@ -22,25 +24,24 @@ REST API интернет-магазина фермерских продукто
 
 ```text
 agromarket-api/
+├── app.js                       # Express-приложение без listen (для тестов)
+├── server.js                    # запуск, проверка окружения, SIGTERM
 ├── data/db.json                 # начальные товары (перенесены из json-server, ЛР2–ЛР5)
 ├── db/
+│   ├── pool.js                  # пул pg
 │   ├── schema.sql               # исходная схема (IF NOT EXISTS, данные не трогает)
 │   ├── reset.sql                # DROP всех таблиц — только для db:init
-│   ├── migrations/              # 013_orders.sql, 014_reviews.sql, 015_products_archived.sql
+│   ├── migrations/              # 013_orders, 014_reviews, 015_products_archived, 016_farmer_reviews
 │   ├── runMigrations.js         # общая логика применения миграций (таблица schema_migrations)
 │   ├── seed.js                  # npm run db:init — пересоздать базу + демо-данные (с предохранителем)
 │   ├── migrate.js               # npm run db:migrate — безопасная миграция (старт на Render)
 │   └── seed_stock.sql           # остатки для базы разработки
+├── middleware/                  # auth, validate, logger, errorHandler
+├── routes/                      # auth, users, products, reviews, requests, orders, farmers, categories
+├── validation/schemas.js        # zod-схемы
 ├── scripts/
 │   ├── migrate.js               # node scripts/migrate.js [файл.sql]
 │   └── smoke.js                 # smoke-тест продакшена
-├── src/
-│   ├── app.js                   # Express-приложение без listen (для тестов)
-│   ├── server.js                # запуск, проверка окружения, SIGTERM
-│   ├── db.js                    # пул pg
-│   ├── schemas.js               # zod-схемы
-│   ├── middleware/              # auth, validate, logger, errorHandler
-│   └── routes/                  # auth, users, products, reviews, requests, orders
 ├── tests/                       # Vitest + Supertest
 ├── postman/agromarket.postman_collection.json
 └── .github/                     # CI/CD и шаблон PR
@@ -67,11 +68,12 @@ agromarket-api/
 | `PORT` | порт (на Render задаётся автоматически) |
 | `NODE_ENV` | `development` / `test` / `production` |
 | `DATABASE_URL` | строка подключения PostgreSQL (для Neon — с `?sslmode=require`) |
-| `CORS_ORIGIN` | разрешённые адреса фронтенда через запятую, без `/` в конце |
+| `CORS_ORIGIN` (или `CORS_ORIGINS`) | разрешённые адреса фронтенда через запятую, без `/` в конце |
 | `JWT_SECRET` | случайная строка ≥ 32 символов, только в `.env` / панели хостинга |
 | `JWT_EXPIRES_IN` | срок жизни токена, например `2h` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | администратор (создаётся `db:init` и `db:migrate`) |
 | `FARMER_EMAIL` / `FARMER_PASSWORD` | демо-фермер (для E2E-сценария фермера) |
+| `FARMER2_EMAIL` | второй демо-фермер (по умолчанию `farmer2@agro.kz`, пароль тот же) |
 
 ## Эндпоинты
 
@@ -103,6 +105,14 @@ agromarket-api/
 | GET | `/api/products/:id/reviews` | все | 200, 404 |
 | POST | `/api/products/:id/reviews` | купивший товар | 201, 400, 401, 403, 404, 409 |
 | DELETE | `/api/reviews/:id` | автор, admin | 204, 401, 404 |
+| GET | `/api/categories` | все | 200 |
+| GET | `/api/farmers` | все | 200 |
+| PUT | `/api/farmers/me` | farmer (только свой профиль) | 200, 400, 401, 403 |
+| GET | `/api/farmers/:id` | все | 200, 400, 404 |
+| GET | `/api/farmers/:id/products?category=` | все | 200, 400, 404 |
+| GET | `/api/farmers/:id/reviews` | все | 200, 400, 404 |
+| POST | `/api/farmers/:id/reviews` | покупатель товаров фермера | 201, 400, 401, 403, 404, 409 |
+| DELETE | `/api/farmers/:id/reviews/:reviewId` | автор, admin | 204, 401, 404 |
 
 > Оптовые заявки из ЛР5–ЛР6 переехали с `/api/orders` на `/api/requests` (таблица `requests`):
 > с ЛР13 путь `/api/orders` и таблица `orders` заняты заказами из корзины.
@@ -144,6 +154,28 @@ agromarket-api/
 | `DELETE /api/reviews/:id` | автор, admin | — | `204` | `401`, `404` |
 | `GET /api/products`, `/:id` | все | — | `rating`, `reviews_count` в каждом товаре | — |
 
+## Фермеры и отзывы о фермерах
+
+**Зачем пользователю:** покупатель видит, у кого покупает, смотрит все товары одного фермера по категориям и выбирает фермера по отзывам.
+
+**Критерии приёмки**
+- [x] `/api/farmers` — список фермеров с регионом, числом товаров, рейтингом и числом отзывов
+- [x] `/api/farmers/:id` — профиль и категории, которые продаёт этот фермер; не фермер или нет такого → 404, `abc` → 400
+- [x] `/api/farmers/:id/products?category=` — товары фермера, фильтр параметром (SQL-инъекция в `category` безопасна)
+- [x] Отзыв о фермере оставляет только покупатель с не отменённым заказом его товара; о себе — 403; повтор — 409
+- [x] Удалить отзыв может автор или администратор; чужой → 404
+- [x] Фермер правит только свой профиль: `PUT /api/farmers/me`, id берётся из токена
+
+**Схема БД (`016_farmer_reviews.sql`)**
+
+| Таблица.колонка | Ограничение | Какое правило защищает |
+|---|---|---|
+| `users.bio`, `users.region` | `CHECK` длины ≤ 1000 / ≤ 100 | размер профиля даже в обход API |
+| `farmer_reviews.rating` | `CHECK (rating BETWEEN 1 AND 5)` | оценка от 1 до 5 |
+| `farmer_reviews (farmer_id, buyer_id)` | `UNIQUE` | один отзыв на фермера от покупателя (без гонки) |
+| `farmer_reviews` | `CHECK (farmer_id <> buyer_id)` | нельзя хвалить самого себя |
+| `farmer_reviews.farmer_id`, `buyer_id` | `REFERENCES users ON DELETE CASCADE` | только существующие пользователи |
+
 ## Тестирование
 
 1. Создать базу `agromarket_test`, заполнить `.env.test` (в `DATABASE_URL` обязательно слово `test`).
@@ -159,6 +191,7 @@ agromarket-api/
 | `rate-limit.test.js` | 6-я неудачная попытка входа → 429 |
 | `orders.test.js` | транзакция, откат, цена из базы, гонка с `FOR UPDATE`, права, отмена |
 | `reviews.test.js` | отзывы: 201/403/409/400/401/404, рейтинг, удаление, мягкое удаление товара |
+| `farmers.test.js` | фермеры и категории: список, профиль, фильтр, отзывы о фермере (403/409/400/404), ограничения БД, `PUT /me` |
 
 Каждый файл сам готовит данные (`seedBase()` / `seed()` в `tests/helpers.js`), поэтому тесты не зависят от порядка запуска.
 Перед всеми тестами `globalSetup` проверяет, что база тестовая, и выполняет `db:init` + `db:migrate`.

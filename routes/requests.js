@@ -1,9 +1,9 @@
 // Оптовые заявки (форма «Оптовая заявка»): ЛР4 → ЛР5 (память) → ЛР6 (PostgreSQL) → ЛР7 (роли)
 import { Router } from 'express';
-import { pool } from '../db.js';
+import { pool } from '../db/pool.js';
 import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.js';
 import { validate, validateParams, validateQuery } from '../middleware/validate.js';
-import { idParam, requestSchema, requestStatusSchema, requestListQuery } from '../schemas.js';
+import { idParam, requestSchema, requestStatusSchema, requestListQuery } from '../validation/schemas.js';
 
 const router = Router();
 const adminOnly = [requireAuth, requireRole('admin')];

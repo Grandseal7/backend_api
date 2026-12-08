@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import app from '../src/app.js';
+import app from '../app.js';
 import { seedBase, getUserToken, getAdminToken, getFarmerToken } from './helpers.js';
 
 const newProduct = { name: 'Тестовый мёд', category: 'Мёд', price: 2500, unit: 'кг', stock: 5 };

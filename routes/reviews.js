@@ -1,9 +1,9 @@
 // Отзывы и рейтинг товара — фича итогового проекта (ЛР14, миграция 014)
 import { Router } from 'express';
-import { pool } from '../db.js';
+import { pool } from '../db/pool.js';
 import { auth } from '../middleware/auth.js';
 import { validate, validateParams } from '../middleware/validate.js';
-import { idParam, productIdParam, reviewSchema } from '../schemas.js';
+import { idParam, productIdParam, reviewSchema } from '../validation/schemas.js';
 
 const router = Router();
 

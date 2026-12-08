@@ -2,10 +2,10 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
-import { pool } from '../db.js';
+import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import { registerSchema, loginSchema } from '../schemas.js';
+import { registerSchema, loginSchema } from '../validation/schemas.js';
 
 const router = Router();
 

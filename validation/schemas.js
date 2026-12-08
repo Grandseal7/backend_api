@@ -1,4 +1,4 @@
-// src/schemas.js — zod-схемы входных данных (ЛР11, ЛР13, ЛР14)
+// validation/schemas.js — zod-схемы входных данных (ЛР11, ЛР13, ЛР14)
 import { z } from 'zod';
 
 // '' из HTML-формы считаем «не передано»
@@ -98,6 +98,22 @@ export const orderSchema = z.object({
   })).min(1, 'Корзина пуста').max(50),
   address: z.string({ required_error: 'Укажите адрес доставки' }).trim()
     .min(5, 'Укажите адрес доставки').max(200),
+});
+
+// ---------- Фермеры (итоговый проект, ЛР14) ----------
+export const farmerProductsQuery = z.object({
+  category: z.string().trim().min(1).max(50, 'Категория — не длиннее 50 символов').optional(),
+});
+
+// Не переданное поле не меняется; пустая строка — очистить
+export const farmerProfileSchema = z.object({
+  bio: z.string().trim().max(1000, '«О себе» — не длиннее 1000 символов').optional(),
+  region: z.string().trim().max(100, 'Регион — не длиннее 100 символов').optional(),
+});
+
+export const reviewIdParams = z.object({
+  id: z.coerce.number().int().positive(),
+  reviewId: z.coerce.number().int().positive(),
 });
 
 // ---------- Отзывы (итоговый проект, ЛР14) ----------
