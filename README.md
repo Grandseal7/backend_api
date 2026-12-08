@@ -1,7 +1,9 @@
 # АгроМаркет API
 
+![CI](https://github.com/Grandseal7/backend_api/actions/workflows/ci.yml/badge.svg)
+
 REST API интернет-магазина фермерских продуктов «АгроМаркет»: Node.js + Express 5 + PostgreSQL.
-Клиент (React) — в репозитории `agromarket-react`.
+Клиент (React) — в репозитории [Grandseal7/frontend_react](https://github.com/Grandseal7/frontend_react).
 
 **Выполнил: Salimzhan Galymbek. Почта: galym.salimzhan@gmail.com**
 
@@ -204,8 +206,8 @@ Postman: `postman/agromarket.postman_collection.json` (переменные `bas
 - Ветки: `feature/...`, `feat/...`, `fix/...`, `test/...`; коммиты по Conventional Commits: `feat`, `fix`, `test`, `refactor`, `docs`, `ci`, `chore`.
 
 ## Продакшен
-- Frontend (Vercel): https://agromarket-ЛОГИН.vercel.app
-- Backend (Render): https://agromarket-api-ЛОГИН.onrender.com/api/health
+- Frontend (Vercel): https://frontend-react-topaz-seven.vercel.app
+- Backend (Render): https://agromarket-api-grandseal7.onrender.com/api/health
 - База данных: Neon PostgreSQL (Frankfurt)
 - CD: `.github/workflows/ci.yml` — `test` → `deploy` (Deploy Hook с `&ref=SHA`) → `smoke`
 - Render: Build `npm ci --omit=dev`, Start `npm run db:migrate && npm start`
